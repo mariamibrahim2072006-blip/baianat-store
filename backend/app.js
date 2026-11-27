@@ -1209,6 +1209,7 @@ app.post(
                 await prisma.$transaction(
                     async (tx) => {
                         let total = 0;
+                        const resolvedItems = [];
 
                         for (
                             const item of items
@@ -1267,6 +1268,7 @@ app.post(
                                     product.price
                                 ) *
                                 quantity;
+                            resolvedItems.push({ product, quantity, selectedSize: item.selectedSize || null });
                         }
 
                         return await tx.order.create(
@@ -1282,30 +1284,14 @@ app.post(
                                     items:
                                     {
                                         create:
-                                            items.map(
-                                                (
-                                                    item
-                                                ) => ({
-                                                    productLegacyId:
-                                                        Number(
-                                                            item.id
-                                                        ),
-                                                    name:
-                                                        item.name,
-                                                    price:
-                                                        Number(
-                                                            item.price
-                                                        ) || 0,
-                                                    image:
-                                                        item.image ||
-                                                        '',
-                                                    quantity:
-                                                        Number(
-                                                            item.quantity
-                                                        ) || 1,
-                                                    selectedSize:
-                                                        item.selectedSize ||
-                                                        null,
+                                            resolvedItems.map(
+                                                ({ product, quantity, selectedSize }) => ({
+                                                    productLegacyId: product.legacyId,
+                                                    name: product.name,
+                                                    price: Number(product.price),
+                                                    image: product.image || '',
+                                                    quantity,
+                                                    selectedSize,
                                                 })
                                             ),
                                     },
@@ -2131,8 +2117,4 @@ async function startServer() {
     }
 }
 
-module.exports = app;
-
-if (!process.env.VERCEL) {
-    startServer();
-}
+startServer();
