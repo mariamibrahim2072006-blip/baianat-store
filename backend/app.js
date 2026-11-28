@@ -1150,9 +1150,9 @@ app.post(
                         mode:
                             'payment',
                         success_url:
-                            'https://baianat-store.vercel.app/success',
+                            'https://baianat-frontend.vercel.app/success',
                         cancel_url:
-                            'https://baianat-store.vercel.app/cart',
+                            'https://baianat-frontend.vercel.app/cart',
                     }
                 );
 
@@ -2118,3 +2118,4 @@ async function startServer() {
 }
 
 startServer();
+
